@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="planpilot.png" alt="My Banner" width="100%">
+</p>
+
 # PlanPilot AI
 
 **A team project-management workspace with task ownership, deadline reminders, activity history, and AI-assisted planning.**
@@ -24,14 +28,14 @@ The workspace includes a dashboard, projects directory, project boards, schedule
 
 ## Technology
 
-| Layer | Stack |
-|---|---|
-| Frontend | React 18, Vite, Tailwind CSS |
-| Core API | Django 5, Django REST Framework, Simple JWT |
-| Database | SQLite for local development; MySQL 8 for Docker deployment |
-| AI service | FastAPI, optional Anthropic API integration |
-| Production serving | Gunicorn, WhiteNoise, Nginx, Caddy, Docker Compose |
-| Automation | GitHub Actions for backend checks and frontend builds |
+| Layer              | Stack                                                       |
+| ------------------ | ----------------------------------------------------------- |
+| Frontend           | React 18, Vite, Tailwind CSS                                |
+| Core API           | Django 5, Django REST Framework, Simple JWT                 |
+| Database           | SQLite for local development; MySQL 8 for Docker deployment |
+| AI service         | FastAPI, optional Anthropic API integration                 |
+| Production serving | Gunicorn, WhiteNoise, Nginx, Caddy, Docker Compose          |
+| Automation         | GitHub Actions for backend checks and frontend builds       |
 
 ## Architecture
 
@@ -164,16 +168,16 @@ The production Compose stack runs MySQL, Gunicorn, the AI service, an Nginx Reac
 
 ## Roles and access
 
-| Capability | Employee | Admin / Superuser |
-|---|---:|---:|
-| View projects they belong to | Yes | All projects |
-| Assign tasks | Self only | Any project member |
-| Start or complete an unassigned task | No | No; assign it first |
-| Update another employee’s task | No | Yes |
-| View or manage the user directory | No | Yes |
-| Change account details | Own account | Any account |
-| Reset password | Own password with current password | Set a new password |
-| Delete employee account | No | Yes |
+| Capability                           |                           Employee |   Admin / Superuser |
+| ------------------------------------ | ---------------------------------: | ------------------: |
+| View projects they belong to         |                                Yes |        All projects |
+| Assign tasks                         |                          Self only |  Any project member |
+| Start or complete an unassigned task |                                 No | No; assign it first |
+| Update another employee’s task       |                                 No |                 Yes |
+| View or manage the user directory    |                                 No |                 Yes |
+| Change account details               |                        Own account |         Any account |
+| Reset password                       | Own password with current password |  Set a new password |
+| Delete employee account              |                                 No |                 Yes |
 
 Passwords are never readable in the app. Admins can set a replacement password; employees must enter their current password to change theirs. Only a superuser can grant admin access.
 
@@ -181,21 +185,21 @@ Passwords are never readable in the app. Admins can set a replacement password; 
 
 Authenticated API requests use `Authorization: Bearer <access-token>`.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| `POST` | `/api/auth/register/` | Create an employee account |
-| `POST` | `/api/auth/login/` | Obtain access and refresh tokens |
-| `GET`, `PATCH` | `/api/auth/me/` | Read or update the signed-in user’s profile |
-| `GET`, `POST` | `/api/users/` | Admin-only user list and account creation |
-| `PATCH`, `DELETE` | `/api/users/{id}/` | Admin-only account update or employee deletion |
-| `GET`, `POST` | `/api/projects/` | List or create accessible projects |
-| `GET` | `/api/projects/{id}/activity/` | Read recent project activity |
-| `GET` | `/api/projects/{id}/stats/` | Read project task statistics |
-| `GET`, `POST` | `/api/tasks/` | List or create tasks |
-| `PATCH`, `DELETE` | `/api/tasks/{id}/` | Update or remove a task, subject to role rules |
-| `GET`, `POST` | `/api/tasks/{id}/comments/` | Read or add task comments |
-| `POST` | `/api/tasks/{id}/ai/breakdown/` | Generate task subtasks |
-| `GET` | `/api/health/` | Liveness check |
+| Method            | Endpoint                        | Description                                    |
+| ----------------- | ------------------------------- | ---------------------------------------------- |
+| `POST`            | `/api/auth/register/`           | Create an employee account                     |
+| `POST`            | `/api/auth/login/`              | Obtain access and refresh tokens               |
+| `GET`, `PATCH`    | `/api/auth/me/`                 | Read or update the signed-in user’s profile    |
+| `GET`, `POST`     | `/api/users/`                   | Admin-only user list and account creation      |
+| `PATCH`, `DELETE` | `/api/users/{id}/`              | Admin-only account update or employee deletion |
+| `GET`, `POST`     | `/api/projects/`                | List or create accessible projects             |
+| `GET`             | `/api/projects/{id}/activity/`  | Read recent project activity                   |
+| `GET`             | `/api/projects/{id}/stats/`     | Read project task statistics                   |
+| `GET`, `POST`     | `/api/tasks/`                   | List or create tasks                           |
+| `PATCH`, `DELETE` | `/api/tasks/{id}/`              | Update or remove a task, subject to role rules |
+| `GET`, `POST`     | `/api/tasks/{id}/comments/`     | Read or add task comments                      |
+| `POST`            | `/api/tasks/{id}/ai/breakdown/` | Generate task subtasks                         |
+| `GET`             | `/api/health/`                  | Liveness check                                 |
 
 AI service docs in local mode: [http://localhost:8001/docs](http://localhost:8001/docs).
 
