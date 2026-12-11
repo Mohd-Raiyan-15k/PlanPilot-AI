@@ -126,6 +126,16 @@ export default function App() {
     navigate("projects");
   };
 
+  const goBackOnMobile = () => {
+    if (panel) {
+      setPanel("");
+    } else if (activePage === "board" && project) {
+      closeProject();
+    } else {
+      navigate("dashboard");
+    }
+  };
+
   if (!ready) return null;
   if (!user) return <Login onLogin={setUser} />;
 
@@ -311,6 +321,15 @@ export default function App() {
         </header>
 
         <div className="mx-auto max-w-[1600px] p-3 sm:p-6 lg:p-8">
+          {(panel || activePage !== "dashboard") && (
+            <button
+              className="mb-4 inline-flex min-h-10 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-teal-700 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-teal-950 lg:hidden"
+              onClick={goBackOnMobile}
+            >
+              <Icon name="arrow" size={16} className="rotate-180" />
+              Go Back
+            </button>
+          )}
           {panel === "users" ? (
             <UserManagement user={user} onBack={() => setPanel("")} />
           ) : panel === "account" ? (

@@ -58,7 +58,7 @@ export default function UserManagement({ user, onBack }) {
         <h3 className="mb-4 font-bold">Add a user</h3>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <input className="input" placeholder="Username" value={form.username} onChange={setNew("username")} required />
-          <input className="input" type="email" placeholder="Email" value={form.email} onChange={setNew("email")} />
+          <input className="input" type="email" placeholder="Email" value={form.email} onChange={setNew("email")} required />
           <input className="input" type="password" placeholder="Temporary password" minLength={6} value={form.password} onChange={setNew("password")} required />
           <div className="flex gap-2">
             {user.is_superuser && <select className="input" value={form.role} onChange={setNew("role")} aria-label="User role"><option value="employee">Employee</option><option value="admin">Admin</option></select>}

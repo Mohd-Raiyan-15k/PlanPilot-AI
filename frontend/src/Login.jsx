@@ -16,7 +16,7 @@ export default function Login({ onLogin }) {
         await api("/auth/register/", { method: "POST", body: f });
       const t = await api("/auth/login/", {
         method: "POST",
-        body: { username: f.username, password: f.password },
+        body: { email: f.email.trim(), password: f.password },
       });
       auth.set(t.access);
       onLogin(await api("/auth/me/"));
@@ -69,30 +69,31 @@ export default function Login({ onLogin }) {
         </div>
 
         <div className="space-y-4">
-          <label className="block text-sm font-semibold">
-            Username
-            <input
-              className="input mt-1.5 py-3"
-              autoComplete="username"
-              placeholder="Enter your username"
-              value={f.username}
-              onChange={set("username")}
-              required
-            />
-          </label>
           {mode === "register" && (
             <label className="block text-sm font-semibold">
-              Email address
+              Username
               <input
                 className="input mt-1.5 py-3"
-                type="email"
-                autoComplete="email"
-                placeholder="you@example.com"
-                value={f.email}
-                onChange={set("email")}
+                autoComplete="username"
+                placeholder="Choose a username"
+                value={f.username}
+                onChange={set("username")}
+                required
               />
             </label>
           )}
+          <label className="block text-sm font-semibold">
+            Email address
+            <input
+              className="input mt-1.5 py-3"
+              type="email"
+              autoComplete="email"
+              placeholder="you@example.com"
+              value={f.email}
+              onChange={set("email")}
+              required
+            />
+          </label>
           <label className="block text-sm font-semibold">
             Password
             <span className="relative mt-1.5 block">

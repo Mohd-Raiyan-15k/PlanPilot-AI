@@ -1,7 +1,28 @@
 from django.contrib.auth.models import User
+from rest_framework.exceptions import AuthenticationFailed
 from rest_framework import serializers
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 from .models import Activity, Comment, Project, Task
+
+
+class EmailTokenObtainPairSerializer(TokenObtainPairSerializer):
+    username = None
+    email = serializers.EmailField(write_only=True)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields.pop(self.username_field, None)
+
+    def validate(self, attrs):
+        email = attrs.pop("email").strip()
+        try:
+            user = User.objects.get(email__iexact=email)
+        except (User.DoesNotExist, User.MultipleObjectsReturned):
+            raise AuthenticationFailed("Invalid email or password.")
+
+        attrs[self.username_field] = user.get_username()
+        return super().validate(attrs)
 
 
 class RoleField(serializers.Field):
@@ -42,6 +63,11 @@ class UserProfileSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"current_password": "Current password is incorrect."})
         return attrs
 
+    def validate_email(self, value):
+        if User.objects.filter(email__iexact=value).exclude(pk=self.instance.pk).exists():
+            raise serializers.ValidationError("An account with this email already exists.")
+        return value
+
     def update(self, instance, validated_data):
         validated_data.pop("current_password", None)
         new_password = validated_data.pop("new_password", None)
@@ -54,6 +80,7 @@ class UserProfileSerializer(serializers.ModelSerializer):
 
 class UserAdminSerializer(serializers.ModelSerializer):
     role = RoleField(source="is_staff", required=False)
+    email = serializers.EmailField(required=False, allow_blank=True)
     password = serializers.CharField(write_only=True, min_length=6, required=False)
     is_superuser = serializers.BooleanField(read_only=True)
 
@@ -73,7 +100,14 @@ class UserAdminSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"role": "You cannot remove your own admin access."})
         if not self.instance and not attrs.get("password"):
             raise serializers.ValidationError({"password": "Set an initial password for this employee."})
+        if not self.instance and not attrs.get("email", "").strip():
+            raise serializers.ValidationError({"email": "Enter an email address for this account."})
         return attrs
+
+    def validate_email(self, value):
+        if value and User.objects.filter(email__iexact=value).exclude(pk=getattr(self.instance, "pk", None)).exists():
+            raise serializers.ValidationError("An account with this email already exists.")
+        return value
 
     def create(self, validated_data):
         is_admin = validated_data.pop("is_staff", False)
@@ -96,6 +130,7 @@ class UserAdminSerializer(serializers.ModelSerializer):
 
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, min_length=6)
+    email = serializers.EmailField(allow_blank=False)
 
     class Meta:
         model = User
@@ -103,6 +138,11 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     def create(self, data):
         return User.objects.create_user(**data)
+
+    def validate_email(self, value):
+        if User.objects.filter(email__iexact=value).exists():
+            raise serializers.ValidationError("An account with this email already exists.")
+        return value
 
 
 class ProjectSerializer(serializers.ModelSerializer):

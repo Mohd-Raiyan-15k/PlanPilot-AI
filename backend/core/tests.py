@@ -9,9 +9,19 @@ from .models import Activity, Comment, Project, Task
 @override_settings(PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"])
 class FlowTests(APITestCase):
     def login(self, name="alice"):
-        self.client.post("/api/auth/register/", {"username": name, "password": "secret12"})
-        t = self.client.post("/api/auth/login/", {"username": name, "password": "secret12"}).data["access"]
+        email = f"{name}@example.com"
+        self.client.post("/api/auth/register/", {"username": name, "email": email, "password": "secret12"})
+        t = self.client.post("/api/auth/login/", {"email": email, "password": "secret12"}).data["access"]
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {t}")
+
+    def test_email_login_is_case_insensitive(self):
+        User.objects.create_user("email-user", email="email@example.com", password="secret12")
+        response = self.client.post(
+            "/api/auth/login/",
+            {"email": "EMAIL@EXAMPLE.COM", "password": "secret12"},
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn("access", response.data)
 
     def test_full_flow(self):
         self.login()

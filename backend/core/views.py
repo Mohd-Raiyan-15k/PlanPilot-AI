@@ -6,11 +6,12 @@ from rest_framework import generics, permissions, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
+from rest_framework_simplejwt.views import TokenObtainPairView
 
 from .ai import call_ai
 from .models import Activity, Project, Task
 from .serializers import (ActivitySerializer, CommentSerializer, ProjectSerializer,
-                          RegisterSerializer, TaskSerializer, UserAdminSerializer,
+                          EmailTokenObtainPairSerializer, RegisterSerializer, TaskSerializer, UserAdminSerializer,
                           UserProfileSerializer, UserSerializer)
 
 
@@ -38,6 +39,10 @@ def health_check(request):
 class RegisterView(generics.CreateAPIView):
     serializer_class = RegisterSerializer
     permission_classes = [permissions.AllowAny]
+
+
+class EmailLoginView(TokenObtainPairView):
+    serializer_class = EmailTokenObtainPairSerializer
 
 
 class MeView(generics.RetrieveUpdateAPIView):
