@@ -53,8 +53,18 @@ TEMPLATES = [{
     ]},
 }]
 
-# MySQL when DB_ENGINE=mysql, otherwise SQLite (zero-setup local start)
-if os.getenv("DB_ENGINE") == "mysql":
+# Render and other hosted platforms provide a PostgreSQL connection URL.
+DATABASE_URL = os.getenv("DATABASE_URL")
+if DATABASE_URL:
+    import dj_database_url
+
+    DATABASES = {"default": dj_database_url.parse(
+        DATABASE_URL,
+        conn_max_age=600,
+        ssl_require=not DEBUG,
+    )}
+# MySQL for Docker Compose, otherwise SQLite (zero-setup local start).
+elif os.getenv("DB_ENGINE") == "mysql":
     DATABASES = {"default": {
         "ENGINE": "django.db.backends.mysql",
         "NAME": os.getenv("DB_NAME", "taskflow"),

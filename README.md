@@ -32,7 +32,7 @@ The workspace includes a dashboard, projects directory, project boards, schedule
 | ------------------ | ----------------------------------------------------------- |
 | Frontend           | React 18, Vite, Tailwind CSS                                |
 | Core API           | Django 5, Django REST Framework, Simple JWT                 |
-| Database           | SQLite for local development; MySQL 8 for Docker deployment |
+| Database           | SQLite locally; MySQL 8 with Docker Compose; PostgreSQL on Render |
 | AI service         | FastAPI, optional Anthropic API integration                 |
 | Production serving | Gunicorn, WhiteNoise, Nginx, Caddy, Docker Compose          |
 | Automation         | GitHub Actions for backend checks and frontend builds       |
@@ -165,6 +165,59 @@ The production Compose stack runs MySQL, Gunicorn, the AI service, an Nginx Reac
    Visit `https://planpilot.example.com` (using your configured domain). Check `/api/health/` if you need to verify the API container.
 
 **Before publishing:** replace all sample credentials, use a unique `SECRET_KEY`, keep `.env` private, and configure regular backups for the `dbdata` volume. A successful local build does not create a public deployment by itself; DNS and a reachable VPS are required.
+
+## Deploy with Render and Vercel
+
+This option hosts the React frontend on Vercel and the Django API, PostgreSQL database, and AI service on Render. Push the repository to GitHub first.
+
+### 1. Deploy the Django API and database on Render
+
+Create a PostgreSQL database in Render, then create a Python web service from this repository with:
+
+| Setting | Value |
+|---|---|
+| Root Directory | `backend` |
+| Build Command | `pip install -r requirements.txt && python manage.py collectstatic --noinput` |
+| Start Command | `python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 60` |
+| Health Check Path | `/api/health/` |
+
+Link the Postgres database's **internal** connection URL as `DATABASE_URL` in the API service's environment. Add these environment variables:
+
+```text
+DEBUG=0
+SECRET_KEY=<a-long-random-secret>
+ALLOWED_HOSTS=<your-api-name>.onrender.com
+CSRF_TRUSTED_ORIGINS=https://<your-api-name>.onrender.com
+CORS_ALLOWED_ORIGINS=https://<your-vercel-app>.vercel.app
+```
+
+Generate a Django secret with `python -c "import secrets; print(secrets.token_urlsafe(64))"`. Keep it private. The CORS value is set after the Vercel site has been created.
+
+### 2. Deploy the AI service on Render
+
+Create another Python web service from the same repository:
+
+| Setting | Value |
+|---|---|
+| Root Directory | `ai_service` |
+| Build Command | `pip install -r requirements.txt` |
+| Start Command | `uvicorn main:app --host 0.0.0.0 --port $PORT` |
+
+Set `AI_MODEL` if desired and `ANTHROPIC_API_KEY` if you want live Claude responses. In the Django API service, set `AI_SERVICE_URL` to the AI service's public URL, for example `https://<your-ai-name>.onrender.com`. Redeploy the API after changing environment variables.
+
+### 3. Deploy the frontend on Vercel
+
+Import the same GitHub repository in Vercel and set **Root Directory** to `frontend`. Vercel detects Vite; the build command is `npm run build` and the output directory is `dist`. Add this environment variable before deploying:
+
+```text
+VITE_API_BASE_URL=https://<your-api-name>.onrender.com/api
+```
+
+After Vercel provides the frontend URL, set `CORS_ALLOWED_ORIGINS` in Render to that exact origin (for example, `https://planpilot.vercel.app`, with no trailing slash), then redeploy the API. Open `/api/health/` on the Render API URL to confirm it responds before testing login from Vercel.
+
+Create the first superuser from the Render API service's Shell with `python manage.py createsuperuser`. Render Free web services do not include Shell access, so use a plan with Shell or provision the account by connecting securely to the hosted database. The Render database starts empty; your local SQLite users, projects, and tasks are not copied automatically.
+
+**Free-tier note:** Render's free web services can spin down, and its free Postgres database expires 30 days after creation. Use paid/persistent service and database plans for real team data, or export your data before the free database expires. [Render free plan limits](https://render.com/docs/free).
 
 ## Roles and access
 
