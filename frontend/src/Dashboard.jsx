@@ -16,7 +16,7 @@ function StatCard({ label, value, caption, icon, tone = "teal" }) {
     violet: "bg-violet-50 text-violet-700",
   }[tone];
   return (
-    <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
       <div className="flex items-start justify-between">
         <div>
           <p className="text-sm font-medium text-slate-500">{label}</p>
@@ -270,7 +270,7 @@ export default function Dashboard({
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-semibold text-teal-700">
@@ -280,7 +280,7 @@ export default function Dashboard({
               day: "numeric",
             })}
           </p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight">
+          <h1 className="mt-1 text-2xl font-bold leading-tight tracking-tight sm:text-3xl">
             {page === "dashboard" ? `${greeting}, ${user.username}` : heading}
           </h1>
           <p className="mt-1 text-sm text-slate-500">
@@ -289,16 +289,16 @@ export default function Dashboard({
               : "A clear view of your team’s work and progress."}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex w-full gap-2 sm:w-auto">
           <button
-            className="btn btn-ghost"
+            className="btn btn-ghost flex-1 justify-center sm:flex-initial"
             onClick={() => onNavigate("projects")}
           >
             View projects{" "}
             <Icon name="arrow" size={16} className="ml-1 inline" />
           </button>
           <button
-            className="btn btn-primary"
+            className="btn btn-primary flex-1 justify-center sm:flex-initial"
             onClick={() => setQuickTaskOpen(true)}
             disabled={!projects.length}
           >
@@ -357,7 +357,7 @@ export default function Dashboard({
 
       {page === "dashboard" && (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             <StatCard
               label="Total tasks"
               value={total}

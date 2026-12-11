@@ -149,24 +149,33 @@ export default function App() {
         />
       )}
       <aside
-        className={`${navOpen ? "fixed inset-y-0 left-0 z-40 flex" : "hidden"} w-64 shrink-0 flex-col border-r border-slate-200 bg-white px-4 py-5 dark:border-slate-800 dark:bg-slate-900 lg:sticky lg:top-0 lg:flex lg:h-screen`}
+        className={`${navOpen ? "fixed inset-y-0 left-0 z-40 flex" : "hidden"} w-64 max-w-[88vw] shrink-0 flex-col overflow-y-auto border-r border-slate-200 bg-white px-4 py-5 dark:border-slate-800 dark:bg-slate-900 lg:sticky lg:top-0 lg:flex lg:h-screen lg:max-w-none`}
       >
-        <button
-          className="mb-8 flex items-center gap-2.5 px-2 text-left"
-          onClick={() => navigate("dashboard")}
-        >
-          <span className="grid h-9 w-9 place-content-center rounded-xl bg-teal-600 text-white">
-            <Icon name="logo" size={20} />
-          </span>
-          <span>
-            <span className="block text-base font-extrabold tracking-tight">
-              PlanPilot <span className="text-teal-700">AI</span>
+        <div className="mb-8 flex items-center justify-between gap-2">
+          <button
+            className="flex min-w-0 items-center gap-2.5 px-2 text-left"
+            onClick={() => navigate("dashboard")}
+          >
+            <span className="grid h-9 w-9 shrink-0 place-content-center rounded-xl bg-teal-600 text-white">
+              <Icon name="logo" size={20} />
             </span>
-            <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
-              Project workspace
+            <span className="min-w-0">
+              <span className="block text-base font-extrabold tracking-tight">
+                PlanPilot <span className="text-teal-700">AI</span>
+              </span>
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+                Project workspace
+              </span>
             </span>
-          </span>
-        </button>
+          </button>
+          <button
+            className="grid h-10 w-10 shrink-0 place-content-center rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 lg:hidden"
+            onClick={() => setNavOpen(false)}
+            aria-label="Close navigation"
+          >
+            <Icon name="close" size={19} />
+          </button>
+        </div>
 
         <div className="mb-6 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800">
           <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">
@@ -257,13 +266,13 @@ export default function App() {
       <main className="min-w-0 flex-1">
         <header className="app-topbar sticky top-0 z-20 flex h-[72px] items-center gap-3 border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8 dark:border-slate-700 dark:bg-slate-900">
           <button
-            className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden dark:text-slate-300 dark:hover:bg-slate-800"
+            className="flex-none rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden dark:text-slate-300 dark:hover:bg-slate-800"
             onClick={() => setNavOpen(true)}
             aria-label="Open navigation"
           >
-            <Icon name="dashboard" />
+            <Icon name="menu" />
           </button>
-          <label className="flex h-10 max-w-xl flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 text-slate-400 focus-within:border-teal-500 focus-within:bg-white dark:border-slate-700 dark:bg-slate-800 dark:focus-within:bg-slate-900">
+          <label className="flex h-10 min-w-0 max-w-xl flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 text-slate-400 focus-within:border-teal-500 focus-within:bg-white dark:border-slate-700 dark:bg-slate-800 dark:focus-within:bg-slate-900">
             <Icon name="search" size={17} />
             <input
               className="w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400 dark:text-slate-100"
@@ -283,7 +292,7 @@ export default function App() {
             </button>
             <span className="hidden h-7 border-l border-slate-200 sm:block dark:border-slate-700" />
             <button
-              className="app-user-button flex items-center gap-2 rounded-xl px-2 py-1.5 text-left hover:bg-slate-50 dark:hover:bg-slate-800"
+            className="app-user-button flex flex-none items-center gap-2 rounded-xl px-1.5 py-1.5 text-left hover:bg-slate-50 dark:hover:bg-slate-800 sm:px-2"
               onClick={() => openPanel("account")}
             >
               <span className="grid h-8 w-8 place-content-center rounded-full bg-teal-700 text-xs font-bold text-white">
@@ -301,7 +310,7 @@ export default function App() {
           </div>
         </header>
 
-        <div className="mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
+        <div className="mx-auto max-w-[1600px] p-3 sm:p-6 lg:p-8">
           {panel === "users" ? (
             <UserManagement user={user} onBack={() => setPanel("")} />
           ) : panel === "account" ? (

@@ -345,16 +345,16 @@ export default function Board({ project, user, search = "", onBack }) {
 
       <form
         onSubmit={addTask}
-        className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-3 shadow-sm"
+        className="mb-4 grid grid-cols-2 items-center gap-2 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:flex sm:flex-wrap"
       >
         <input
-          className="input min-w-56 flex-1"
+          className="input col-span-2 min-w-0 sm:min-w-56 sm:flex-1"
           placeholder="What needs to be done?"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
         />
         <select
-          className="input w-auto min-w-32"
+          className="input w-full min-w-0 sm:w-auto sm:min-w-32"
           value={priority}
           onChange={(e) => setPriority(e.target.value)}
           aria-label="Task priority"
@@ -364,7 +364,7 @@ export default function Board({ project, user, search = "", onBack }) {
           <option value="high">High</option>
         </select>
         <select
-          className="input w-auto min-w-40"
+          className="input w-full min-w-0 sm:w-auto sm:min-w-40"
           value={assignee}
           onChange={(e) => setAssignee(e.target.value)}
           aria-label="Assign task to"
@@ -376,17 +376,17 @@ export default function Board({ project, user, search = "", onBack }) {
             </option>
           ))}
         </select>
-        <label className="flex items-center gap-2 text-sm font-medium text-slate-600">
+        <label className="col-span-2 flex min-w-0 items-center gap-2 text-sm font-medium text-slate-600 sm:col-span-auto">
           Due
           <input
-            className="input w-auto"
+            className="input min-w-0 flex-1 sm:w-auto sm:flex-initial"
             type="date"
             value={dueDate}
             onChange={(e) => setDueDate(e.target.value)}
             aria-label="Task due date"
           />
         </label>
-        <button className="btn btn-primary px-5">+ Add task</button>
+        <button className="btn btn-primary col-span-2 min-h-11 px-5 sm:col-span-auto">+ Add task</button>
       </form>
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -409,11 +409,14 @@ export default function Board({ project, user, search = "", onBack }) {
         </select>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <p className="mb-2 text-xs text-slate-500 md:hidden">
+        Swipe sideways to view each task stage.
+      </p>
+      <div className="-mx-3 flex snap-x snap-proximity gap-3 overflow-x-auto overscroll-x-contain px-3 pb-3 md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0 md:pb-0">
         {COLUMNS.map((col) => (
           <section
             key={col.key}
-            className="min-h-[200px] rounded-lg bg-slate-100 p-3"
+            className="min-h-[200px] w-[86vw] max-w-sm flex-none snap-start rounded-xl bg-slate-100 p-3 md:w-auto md:max-w-none"
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
               const id = Number(e.dataTransfer.getData("id"));
@@ -513,6 +516,25 @@ export default function Board({ project, user, search = "", onBack }) {
                         Assign a teammate to start this task.
                       </p>
                     )}
+                    {t.assignee &&
+                      (user.is_admin || t.assignee === user.id) && (
+                        <label className="mt-3 flex min-h-11 items-center gap-2 border-t border-slate-100 pt-2.5 text-xs font-medium text-slate-500 md:hidden">
+                          Move task
+                          <select
+                            className="input min-h-10 min-w-0 flex-1"
+                            value={t.status}
+                            onChange={(e) => move(t.id, e.target.value)}
+                            disabled={busy === "move"}
+                            aria-label={`Move ${t.title} to a different stage`}
+                          >
+                            {COLUMNS.map((status) => (
+                              <option key={status.key} value={status.key}>
+                                {status.label}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      )}
                   </article>
                 ))}
             </div>
