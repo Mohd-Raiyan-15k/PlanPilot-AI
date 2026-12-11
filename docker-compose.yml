@@ -1,0 +1,50 @@
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpass}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-taskflow}
+      MYSQL_USER: ${MYSQL_USER:-taskflow}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-taskflowpass}
+    volumes:
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-rootpass}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  ai:
+    build: ./ai_service
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-claude-sonnet-5-5}
+    ports: ["8001:8001"]
+
+  backend:
+    build: ./backend
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    environment:
+      DB_ENGINE: mysql
+      DB_NAME: ${MYSQL_DATABASE:-taskflow}
+      DB_USER: ${MYSQL_USER:-taskflow}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-taskflowpass}
+      DB_HOST: db
+      DB_PORT: "3306"
+      AI_SERVICE_URL: http://ai:8001
+    depends_on:
+      db:
+        condition: service_healthy
+      ai:
+        condition: service_started
+    ports: ["8000:8000"]
+
+  frontend:
+    build: ./frontend
+    environment:
+      VITE_API_TARGET: http://backend:8000
+    depends_on: [backend]
+    ports: ["5173:5173"]
+
+volumes:
+  dbdata:
